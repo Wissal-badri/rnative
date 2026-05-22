@@ -4,11 +4,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet
+  StyleSheet,
+  SafeAreaView
 } from 'react-native'
+import { Colors, BorderRadius, Spacing } from './Theme'
+import { RefreshCcw } from 'lucide-react-native'
 
 export default class Calcule extends Component {
-
   state = {
     num1: '',
     num2: '',
@@ -34,107 +36,179 @@ export default class Calcule extends Component {
     this.setState({ result: res })
   }
 
+  reset = () => {
+    this.setState({
+      num1: '',
+      num2: '',
+      result: ''
+    })
+  }
+
   render() {
     return (
-      <View style={styles.container}>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.container}>
+          <Text style={styles.title}>Premium Calculator</Text>
+          <Text style={styles.subtitle}>By Badri Wissal</Text>
 
-        <Text style={styles.title}>Calculator 🧮</Text>
+          <View style={styles.card}>
+            <Text style={styles.label}>First Number</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="0"
+              placeholderTextColor={Colors.textSecondary}
+              keyboardType="numeric"
+              value={this.state.num1}
+              onChangeText={(text) => this.setState({ num1: text })}
+            />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Enter first number"
-          placeholderTextColor="#999"
-          keyboardType="numeric"
-          onChangeText={(text) => this.setState({ num1: text })}
-        />
+            <Text style={styles.label}>Second Number</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="0"
+              placeholderTextColor={Colors.textSecondary}
+              keyboardType="numeric"
+              value={this.state.num2}
+              onChangeText={(text) => this.setState({ num2: text })}
+            />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Enter second number"
-          placeholderTextColor="#999"
-          keyboardType="numeric"
-          onChangeText={(text) => this.setState({ num2: text })}
-        />
+            <View style={styles.buttonsContainer}>
+              {['+', '-', '*', '/'].map((op) => (
+                <TouchableOpacity 
+                  key={op}
+                  style={styles.button} 
+                  onPress={() => this.calculate(op)}
+                >
+                  <Text style={styles.buttonText}>{op === '*' ? '×' : op === '/' ? '÷' : op}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
 
-        <View style={styles.buttonsContainer}>
-          <TouchableOpacity style={styles.button} onPress={() => this.calculate('+')}>
-            <Text style={styles.buttonText}>+</Text>
-          </TouchableOpacity>
+            <TouchableOpacity style={styles.resetButton} onPress={this.reset}>
+                <RefreshCcw color={Colors.error} size={18} />
+                <Text style={styles.resetText}>RESET CALCULATOR</Text>
+            </TouchableOpacity>
+          </View>
 
-          <TouchableOpacity style={styles.button} onPress={() => this.calculate('-')}>
-            <Text style={styles.buttonText}>-</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.button} onPress={() => this.calculate('*')}>
-            <Text style={styles.buttonText}>×</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.button} onPress={() => this.calculate('/')}>
-            <Text style={styles.buttonText}>÷</Text>
-          </TouchableOpacity>
+          {this.state.result !== '' && (
+            <View style={styles.resultCard}>
+              <Text style={styles.resultLabel}>Total Result</Text>
+              <Text style={styles.resultValue}>{this.state.result}</Text>
+            </View>
+          )}
         </View>
-
-        <Text style={styles.result}>
-          Result: {this.state.result}
-        </Text>
-
-      </View>
+      </SafeAreaView>
     )
   }
 }
 
 const styles = StyleSheet.create({
-
+  safeArea: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
   container: {
     flex: 1,
-    backgroundColor: '#0f172a',
-    padding: 20,
-    justifyContent: 'center'
+    padding: Spacing.lg,
   },
-
   title: {
-    color: 'white',
-    fontSize: 26,
-    fontWeight: 'bold',
-    marginBottom: 30,
-    textAlign: 'center'
+    color: Colors.textPrimary,
+    fontSize: 32,
+    fontWeight: '900',
+    marginTop: Spacing.lg,
+    letterSpacing: -1,
   },
-
+  subtitle: {
+    color: Colors.primary,
+    fontSize: 14,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 2,
+    marginBottom: Spacing.xl,
+  },
+  card: {
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.xl,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  label: {
+    color: Colors.textSecondary,
+    fontSize: 10,
+    fontWeight: '900',
+    textTransform: 'uppercase',
+    marginBottom: Spacing.md,
+    letterSpacing: 1,
+  },
   input: {
-    backgroundColor: '#1e293b',
-    color: 'white',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 15
+    backgroundColor: Colors.background,
+    color: Colors.textPrimary,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+    marginBottom: Spacing.lg,
+    fontSize: 22,
+    fontWeight: '800',
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
-
   buttonsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginVertical: 20
+    marginTop: Spacing.md,
+    marginBottom: Spacing.xl,
   },
-
   button: {
-    backgroundColor: '#3b82f6',
-    padding: 15,
-    borderRadius: 10,
+    backgroundColor: Colors.primary,
+    height: 60,
     width: '22%',
+    borderRadius: BorderRadius.lg,
+    justifyContent: 'center',
     alignItems: 'center',
-    elevation: 5
   },
-
   buttonText: {
-    color: 'white',
-    fontSize: 18,
-    fontWeight: 'bold'
+    color: Colors.background,
+    fontSize: 28,
+    fontWeight: '900',
   },
-
-  result: {
-    color: '#22c55e',
-    fontSize: 22,
-    textAlign: 'center',
-    marginTop: 20,
-    fontWeight: 'bold'
-  }
-
+  resetButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: BorderRadius.md,
+    backgroundColor: Colors.error + '10',
+    borderWidth: 1,
+    borderColor: Colors.error + '30',
+  },
+  resetText: {
+    color: Colors.error,
+    fontSize: 12,
+    fontWeight: '900',
+    marginLeft: 10,
+    letterSpacing: 1,
+  },
+  resultCard: {
+    marginTop: Spacing.xxl,
+    backgroundColor: Colors.success + '20',
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.xl,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.success + '40',
+  },
+  resultLabel: {
+    color: Colors.success,
+    fontSize: 12,
+    fontWeight: '900',
+    textTransform: 'uppercase',
+    letterSpacing: 2,
+    marginBottom: 8,
+  },
+  resultValue: {
+    color: Colors.textPrimary,
+    fontSize: 48,
+    fontWeight: '900',
+    letterSpacing: -1,
+  },
 })
